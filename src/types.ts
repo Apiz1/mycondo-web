@@ -4,8 +4,7 @@ export type PaymentStatus = 'pending' | 'approved' | 'rejected'
 export type PaymentMethod = 'transfer' | 'billplz'
 export type BookingStatus = 'pending' | 'approved' | 'rejected' | 'cancelled'
 export type ComplaintStatus = 'open' | 'in_progress' | 'resolved' | 'closed'
-
-
+export type VisitorStatus = 'pending' | 'checked_in' | 'checked_out' | 'cancelled'
 
 export interface User {
   id: number
@@ -102,3 +101,16 @@ export interface Wrapped<T> {
     comments?: ComplaintComment[]
     created_at?: string
   }
+
+export interface Visitor {
+  id: number
+  name: string
+  vehicle_plate: string | null
+  visit_date: string // "2026-12-01"
+  status: VisitorStatus
+  expired: boolean // a pending pass whose date has passed
+  code?: string // only residents receive it
+  unit?: { id: number; label: string }
+  checked_in_at: string | null
+  checked_out_at: string | null
+}

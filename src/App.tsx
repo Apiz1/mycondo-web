@@ -11,6 +11,8 @@ import NewBooking from './pages/NewBooking'
 import ComplaintDetail from './pages/ComplaintDetail'
 import Complaints from './pages/Complaints'
 import NewComplaint from './pages/NewComplaint'
+import NewVisitor from './pages/NewVisitor'
+import Visitors from './pages/Visitors'
 
 
 export default function App() {
@@ -28,6 +30,8 @@ export default function App() {
           <Route path="/complaints" element={<Complaints />} />
           <Route path="/complaints/new" element={<NewComplaint />} />
           <Route path="/complaints/:id" element={<ComplaintDetail />} />
+          <Route path="/visitors" element={<Visitors />} />
+          <Route path="/visitors/new" element={<NewVisitor />} />
         </Route>
       </Route>
     </Routes>

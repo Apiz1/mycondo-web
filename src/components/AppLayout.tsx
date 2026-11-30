@@ -46,6 +46,7 @@ export default function AppLayout() {
               <NavLink to="/invoices" className={navClass}>Invoices</NavLink>
               <NavLink to="/bookings" className={navClass}>Bookings</NavLink>
               <NavLink to="/complaints" className={navClass}>Complaints</NavLink>
+              <NavLink to="/visitors" className={navClass}>Visitors</NavLink>
             </nav>
           </div>
 
