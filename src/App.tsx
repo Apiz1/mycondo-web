@@ -13,6 +13,9 @@ import Complaints from './pages/Complaints'
 import NewComplaint from './pages/NewComplaint'
 import NewVisitor from './pages/NewVisitor'
 import Visitors from './pages/Visitors'
+import { RoleRoute } from './auth/RoleRoute'
+import StaffBookings from './pages/staff/Bookings'
+import StaffPayments from './pages/staff/Payments'
 
 
 export default function App() {
@@ -32,6 +35,11 @@ export default function App() {
           <Route path="/complaints/:id" element={<ComplaintDetail />} />
           <Route path="/visitors" element={<Visitors />} />
           <Route path="/visitors/new" element={<NewVisitor />} />
+
+          <Route element={<RoleRoute allow={['committee', 'admin']} />}>
+            <Route path="/manage/payments" element={<StaffPayments />} />
+            <Route path="/manage/bookings" element={<StaffBookings />} />
+          </Route>
         </Route>
       </Route>
     </Routes>

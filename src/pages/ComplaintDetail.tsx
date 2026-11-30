@@ -3,7 +3,8 @@ import { Link, useParams } from 'react-router-dom'
 import StatusBadge from '../components/StatusBadge'
 import { ApiError, api, apiBlob } from '../lib/api'
 import { usePolling } from '../lib/usePolling'
-import type { Complaint, Wrapped } from '../types'
+import type { Complaint, ComplaintStatus, Wrapped } from '../types'
+import { useAuth } from '../auth/auth-context'
 
 export default function ComplaintDetail() {
   const { id } = useParams()
@@ -14,6 +15,11 @@ export default function ComplaintDetail() {
   const [body, setBody] = useState('')
   const [sending, setSending] = useState(false)
   const [commentError, setCommentError] = useState<string | null>(null)
+  const [statusBusy, setStatusBusy] = useState(false)
+  const [statusError, setStatusError] = useState<string | null>(null)
+
+  const { user } = useAuth()
+  const isStaff = user?.role === 'committee' || user?.role === 'admin'
 
   const load = useCallback(async (silent = false) => {
     try {
@@ -39,7 +45,10 @@ export default function ComplaintDetail() {
   // The photo needs the bearer token, so fetch it as a file and show it from memory.
   const hasPhoto = complaint?.has_photo ?? false
   useEffect(() => {
-    if (!hasPhoto) return
+    if (!hasPhoto) {
+      setPhotoUrl(null)
+      return
+    }
 
     let url: string | null = null
     let cancelled = false
@@ -72,6 +81,19 @@ export default function ComplaintDetail() {
       else setCommentError('Could not send the comment.')
     } finally {
       setSending(false)
+    }
+  }
+
+  async function changeStatus(status: ComplaintStatus) {
+    setStatusBusy(true)
+    setStatusError(null)
+    try {
+      await api(`/complaints/${id}/status`, { method: 'PATCH', body: { status } })
+      await load(true)
+    } catch (err) {
+      setStatusError(err instanceof ApiError ? err.message : 'Could not change the status.')
+    } finally {
+      setStatusBusy(false)
     }
   }
 
@@ -115,6 +137,30 @@ export default function ComplaintDetail() {
             />
           )}
         </div>
+
+        {isStaff && complaint.status !== 'closed' && (
+          <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:flex sm:items-center sm:justify-between sm:gap-5">
+            <div>
+              <h2 className="text-sm font-semibold text-slate-900">Manage complaint</h2>
+              <p className="mt-1 text-sm text-slate-500">Update its current status.</p>
+            </div>
+            <label className="mt-3 block text-sm font-medium text-slate-700 sm:mt-0 sm:w-52">
+              Status
+              <select
+                value={complaint.status}
+                disabled={statusBusy}
+                onChange={(event) => void changeStatus(event.target.value as ComplaintStatus)}
+                className="mt-2 w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 disabled:opacity-60"
+              >
+                <option value="open">Open</option>
+                <option value="in_progress">In progress</option>
+                <option value="resolved">Resolved</option>
+                <option value="closed">Closed</option>
+              </select>
+            </label>
+            {statusError && <p role="alert" className="mt-3 text-sm text-red-700 sm:mt-0">{statusError}</p>}
+          </div>
+        )}
       </article>
 
       <section aria-labelledby="comments-heading">

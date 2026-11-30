@@ -28,6 +28,10 @@ export default function AppLayout() {
     setLogoutDialogOpen(false)
     void logout()
   }
+
+  const isStaff = user?.role === 'committee' || user?.role === 'admin'
+  const isResident = user?.role === 'resident'
+
   
 
   return (
@@ -42,11 +46,12 @@ export default function AppLayout() {
               <span className="text-base font-semibold tracking-tight">MyCondo</span>
             </Link>
             <nav aria-label="Main navigation" className="flex items-center gap-1">
-              <NavLink to="/" end className={navClass}>Home</NavLink>
-              <NavLink to="/invoices" className={navClass}>Invoices</NavLink>
-              <NavLink to="/bookings" className={navClass}>Bookings</NavLink>
-              <NavLink to="/complaints" className={navClass}>Complaints</NavLink>
-              <NavLink to="/visitors" className={navClass}>Visitors</NavLink>
+            {isResident && <NavLink to="/invoices" className={navClass}>Invoices</NavLink>}
+            {isStaff && <NavLink to="/manage/payments" className={navClass}>Payments</NavLink>}
+            {isStaff && <NavLink to="/manage/bookings" className={navClass}>Bookings</NavLink>}
+            {isResident && <NavLink to="/bookings" className={navClass}>My bookings</NavLink>}
+            <NavLink to="/complaints" className={navClass}>Complaints</NavLink>
+            <NavLink to="/visitors" className={navClass}>Visitors</NavLink>
             </nav>
           </div>
 

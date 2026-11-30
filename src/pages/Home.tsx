@@ -7,6 +7,8 @@ import { formatDate, money } from '../lib/format'
 import { timeAgo } from '../lib/time'
 import { usePolling } from '../lib/usePolling'
 import type { AppNotification, Booking, Invoice, Paginated } from '../types'
+import StaffHome from './StaffHome'
+
 
 interface Dashboard {
   dueCount: number | null
@@ -56,7 +58,7 @@ function SummaryCard({
   )
 }
 
-export default function Home() {
+function ResidentHome() {
   const { user } = useAuth()
   const [data, setData] = useState<Dashboard | null>(null)
 
@@ -220,6 +222,35 @@ export default function Home() {
           </ul>
         )}
       </section>
+    </section>
+  )
+}
+
+export default function Home() {
+  const { user } = useAuth()
+
+  if (user?.role === 'resident') return <ResidentHome />
+  if (user?.role === 'committee' || user?.role === 'admin') return <StaffHome />
+
+  return (
+    <section className="mx-auto max-w-5xl">
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <div className="flex items-start gap-4">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-50 text-lg font-semibold text-brand-700" aria-hidden="true">
+            {user?.name?.trim().charAt(0).toUpperCase() || 'M'}
+          </div>
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-brand-700">MyCondo</p>
+            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">
+              Hello{user?.name ? `, ${user.name}` : ''}.
+            </h1>
+            <p className="mt-2 text-sm leading-6 text-slate-500">
+              Your account is signed in{user?.role ? ` as ${user.role}` : ''}.
+            </p>
+            <div className="mt-5"><ArrowLink to="/notifications">View notifications</ArrowLink></div>
+          </div>
+        </div>
+      </div>
     </section>
   )
 }

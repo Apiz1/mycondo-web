@@ -40,6 +40,8 @@ export interface Payment {
     submitted_at: string
     reviewed_at: string | null
     payment_url?: string
+    payer?: { id: number; name: string }
+    invoice?: Invoice
   }
 
 export interface Invoice {
@@ -49,6 +51,7 @@ export interface Invoice {
     due_date: string // "2026-11-15"
     status: InvoiceStatus
     payments?: Payment[]
+    unit?: { id: number; label?: string }
   }
 
 export interface Wrapped<T> {
@@ -72,6 +75,7 @@ export interface Wrapped<T> {
     status: BookingStatus
     purpose: string | null
     review_note: string | null
+    user?: { id: number; name: string }
   }
 
   export interface Availability {
