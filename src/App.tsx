@@ -16,6 +16,10 @@ import Visitors from './pages/Visitors'
 import { RoleRoute } from './auth/RoleRoute'
 import StaffBookings from './pages/staff/Bookings'
 import StaffPayments from './pages/staff/Payments'
+import Announcements from './pages/Announcements'
+import StaffFacilities from './pages/staff/Facilities'
+import StaffUnits from './pages/staff/Units'
+import UnitResidents from './pages/staff/UnitResidents'
 
 
 export default function App() {
@@ -35,10 +39,14 @@ export default function App() {
           <Route path="/complaints/:id" element={<ComplaintDetail />} />
           <Route path="/visitors" element={<Visitors />} />
           <Route path="/visitors/new" element={<NewVisitor />} />
+          <Route path="/announcements" element={<Announcements />} />
 
           <Route element={<RoleRoute allow={['committee', 'admin']} />}>
             <Route path="/manage/payments" element={<StaffPayments />} />
             <Route path="/manage/bookings" element={<StaffBookings />} />
+            <Route path="/manage/units" element={<StaffUnits />} />
+            <Route path="/manage/units/:id" element={<UnitResidents />} />
+            <Route path="/manage/facilities" element={<StaffFacilities />} />
           </Route>
         </Route>
       </Route>

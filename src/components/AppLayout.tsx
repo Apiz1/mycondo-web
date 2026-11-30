@@ -50,6 +50,9 @@ export default function AppLayout() {
             {isStaff && <NavLink to="/manage/payments" className={navClass}>Payments</NavLink>}
             {isStaff && <NavLink to="/manage/bookings" className={navClass}>Bookings</NavLink>}
             {isResident && <NavLink to="/bookings" className={navClass}>My bookings</NavLink>}
+            <NavLink to="/announcements" className={navClass}>Announcements</NavLink>
+            {isStaff && <NavLink to="/manage/units" className={navClass}>Units</NavLink>}
+            {isStaff && <NavLink to="/manage/facilities" className={navClass}>Facilities</NavLink>}
             <NavLink to="/complaints" className={navClass}>Complaints</NavLink>
             <NavLink to="/visitors" className={navClass}>Visitors</NavLink>
             </nav>

@@ -65,6 +65,7 @@ export interface Wrapped<T> {
     close_time: string
     max_duration_minutes: number
     needs_approval: boolean
+    is_active: boolean 
   }
 
   export interface Booking {
@@ -117,4 +118,36 @@ export interface Visitor {
   unit?: { id: number; label: string }
   checked_in_at: string | null
   checked_out_at: string | null
+}
+
+export interface UnitType {
+  id: number
+  name: string
+  monthly_fee?: string
+}
+
+export interface Unit {
+  id: number
+  block: string | null
+  unit_number: string
+  label: string
+  unit_type?: UnitType
+}
+
+export interface Residency {
+  id: number
+  relationship: 'owner' | 'tenant'
+  moved_in_at: string | null
+  moved_out_at: string | null
+  is_current: boolean
+  user?: { id: number; name: string; email: string; phone: string | null }
+}
+
+export interface Announcement {
+  id: number
+  title: string
+  body: string
+  is_pinned: boolean
+  author?: { id: number; name: string }
+  created_at: string
 }
