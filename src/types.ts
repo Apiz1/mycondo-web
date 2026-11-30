@@ -26,7 +26,7 @@ export interface AppNotification {
 
 export interface Paginated<T> {
   data: T[]
-  meta: { current_page: number; last_page: number }
+  meta: { current_page: number; last_page: number; total: number }
 }
 
 export interface Payment {
