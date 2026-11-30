@@ -17,6 +17,7 @@ export default function Visitors() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState<number | null>(null)
+  const [visitorToCancel, setVisitorToCancel] = useState<Visitor | null>(null)
 
   const load = useCallback(async (pageNumber: number, status: Filter, silent = false) => {
     if (!silent) {
@@ -137,7 +138,7 @@ export default function Visitors() {
               {visitor.status === 'pending' && (
                 <button
                   type="button"
-                  onClick={() => void cancel(visitor.id)}
+                  onClick={() => setVisitorToCancel(visitor)}
                   className="w-fit rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-4 focus:ring-red-500/10"
                 >
                   Cancel pass
@@ -189,6 +190,50 @@ export default function Visitors() {
         )}
       </ul>
 
+      {visitorToCancel && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 px-4 py-6"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setVisitorToCancel(null)
+          }}
+        >
+          <section
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="cancel-pass-title"
+            aria-describedby="cancel-pass-description"
+            className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-xl"
+          >
+            <h2 id="cancel-pass-title" className="text-lg font-semibold tracking-tight text-slate-900">
+              Cancel this visitor pass?
+            </h2>
+            <p id="cancel-pass-description" className="mt-2 text-sm leading-6 text-slate-500">
+              Are you sure you want to cancel the pass for {visitorToCancel.name}?
+            </p>
+            <div className="mt-6 flex justify-end gap-2">
+              <button
+                type="button"
+                autoFocus
+                onClick={() => setVisitorToCancel(null)}
+                className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+              >
+                Keep pass
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const visitor = visitorToCancel
+                  setVisitorToCancel(null)
+                  void cancel(visitor.id)
+                }}
+                className="rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700 focus:outline-none focus:ring-4 focus:ring-red-500/20"
+              >
+                Yes, cancel pass
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
       {loading && items.length > 0 && <p className="mt-4 text-center text-sm text-slate-500">Loading…</p>}
 
       {!loading && page < lastPage && (
@@ -205,3 +250,4 @@ export default function Visitors() {
     </section>
   )
 }
+
