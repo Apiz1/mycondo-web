@@ -17,6 +17,8 @@ export default function UnitResidents() {
   const [phone, setPhone] = useState('')
   const [password, setPassword] = useState('')
   const [relationship, setRelationship] = useState<'owner' | 'tenant'>('owner')
+  const [residencyToMoveOut, setResidencyToMoveOut] = useState<Residency | null>(null)
+  const [movingOutId, setMovingOutId] = useState<number | null>(null)
 
   const load = useCallback(async () => {
     try {
@@ -68,12 +70,15 @@ export default function UnitResidents() {
   }
 
   async function moveOut(residency: Residency) {
-    if (!window.confirm(`Mark ${residency.user?.name} as moved out? They lose access to this unit.`)) return
+    setMovingOutId(residency.id)
     try {
       await api(`/residencies/${residency.id}/move-out`, { method: 'PATCH', body: {} })
+      setResidencyToMoveOut(null)
       await load()
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Could not update the resident.')
+    } finally {
+      setMovingOutId(null)
     }
   }
 
@@ -195,7 +200,7 @@ export default function UnitResidents() {
               {residency.is_current && (
                 <button
                   type="button"
-                  onClick={() => void moveOut(residency)}
+                  onClick={() => setResidencyToMoveOut(residency)}
                   className="w-fit rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-4 focus:ring-red-500/10"
                 >
                   Move out
@@ -211,6 +216,47 @@ export default function UnitResidents() {
           )}
         </ul>
       </section>
+      {residencyToMoveOut && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 px-4 py-6"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget && movingOutId === null) setResidencyToMoveOut(null)
+          }}
+        >
+          <section
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="move-out-title"
+            aria-describedby="move-out-description"
+            className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-xl"
+          >
+            <h2 id="move-out-title" className="text-lg font-semibold tracking-tight text-slate-900">Move this resident out?</h2>
+            <p id="move-out-description" className="mt-2 text-sm leading-6 text-slate-500">
+              Mark {residencyToMoveOut.user?.name || 'this resident'} as moved out? They will lose access to this unit.
+            </p>
+            <div className="mt-6 flex justify-end gap-2">
+              <button
+                type="button"
+                autoFocus
+                disabled={movingOutId !== null}
+                onClick={() => setResidencyToMoveOut(null)}
+                className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+              >
+                Keep resident
+              </button>
+              <button
+                type="button"
+                disabled={movingOutId === residencyToMoveOut.id}
+                onClick={() => void moveOut(residencyToMoveOut)}
+                className="rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700 focus:outline-none focus:ring-4 focus:ring-red-500/20 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {movingOutId === residencyToMoveOut.id ? 'Updating…' : 'Yes, move out'}
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </section>
   )
 }
+

@@ -162,3 +162,14 @@ export interface GateVisitor {
   checked_in_at: string | null
   checked_out_at: string | null
 }
+
+export interface ActivityLogEntry {
+  id: number
+  action: string
+  category: string
+  description: string
+  meta: Record<string, unknown> | null
+  ip_address: string | null
+  user?: { id: number; name: string; role: Role } | null
+  created_at: string
+}

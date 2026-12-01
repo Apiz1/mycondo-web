@@ -21,6 +21,8 @@ import StaffFacilities from './pages/staff/Facilities'
 import StaffUnits from './pages/staff/Units'
 import UnitResidents from './pages/staff/UnitResidents'
 import Gate from './pages/Gate'
+import ActivityLog from './pages/admin/ActivityLog'
+import AdminUsers from './pages/admin/Users'
 
 
 export default function App() {
@@ -52,6 +54,11 @@ export default function App() {
 
           <Route element={<RoleRoute allow={['security', 'admin']} />}>
             <Route path="/gate" element={<Gate />} />
+          </Route>
+
+          <Route element={<RoleRoute allow={['admin']} />}>
+            <Route path="/admin/users" element={<AdminUsers />} />
+            <Route path="/admin/activity" element={<ActivityLog />} />
           </Route>
         </Route>
       </Route>
