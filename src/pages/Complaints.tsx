@@ -4,6 +4,7 @@ import StatusBadge from '../components/StatusBadge'
 import { api } from '../lib/api'
 import { usePolling } from '../lib/usePolling'
 import type { Complaint, Paginated } from '../types'
+import { useAuth } from '../auth/auth-context'
 
 const FILTERS = ['all', 'open', 'in_progress', 'resolved', 'closed'] as const
 type Filter = (typeof FILTERS)[number]
@@ -15,6 +16,9 @@ export default function Complaints() {
   const [lastPage, setLastPage] = useState(1)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const { user } = useAuth()
+  const isResident = user?.role === 'resident'
+
 
   const load = useCallback(async (pageNumber: number, status: Filter, silent = false) => {
     if (!silent) {
@@ -50,7 +54,7 @@ export default function Complaints() {
           <h1 className="mt-1 text-3xl font-semibold tracking-tight text-slate-900">Complaints</h1>
           <p className="mt-2 text-sm text-slate-500">Raise an issue and follow its progress.</p>
         </div>
-        <Link
+        {isResident &&<Link
           to="/complaints/new"
           className="inline-flex w-fit items-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700 focus:outline-none focus:ring-4 focus:ring-brand-500/20"
         >
@@ -58,7 +62,7 @@ export default function Complaints() {
             <path d="M10 4v12M4 10h12" strokeLinecap="round" />
           </svg>
           File a complaint
-        </Link>
+        </Link>}
       </div>
 
       <div className="mt-6 flex flex-wrap gap-2" aria-label="Filter complaints">

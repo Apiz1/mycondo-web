@@ -63,7 +63,7 @@ export default function AppLayout() {
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-50 text-xs font-semibold uppercase text-brand-700" aria-hidden="true">
                   {user?.name?.trim().charAt(0) || 'U'}
                 </span>
-                <span className="max-w-40 truncate text-sm font-medium text-slate-700">{user?.name}</span>
+                <Link to="/account" className="hidden text-sm text-slate-600 hover:underline sm:inline">{user?.name}</Link>
               </div>
 
               <button

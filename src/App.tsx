@@ -23,6 +23,8 @@ import UnitResidents from './pages/staff/UnitResidents'
 import Gate from './pages/Gate'
 import ActivityLog from './pages/admin/ActivityLog'
 import AdminUsers from './pages/admin/Users'
+import Account from './pages/Account'
+import NotFound from './pages/NotFound'
 
 
 export default function App() {
@@ -31,6 +33,8 @@ export default function App() {
       <Route path="/login" element={<Login />} />
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
+          <Route path="/account" element={<Account />} />
+          <Route path="*" element={<NotFound />} />
           <Route path="/" element={<Home />} />
           <Route path="/invoices" element={<Invoices />} />
           <Route path="/invoices/:id" element={<InvoiceDetail />} />
