@@ -31,6 +31,7 @@ export default function AppLayout() {
 
   const isStaff = user?.role === 'committee' || user?.role === 'admin'
   const isResident = user?.role === 'resident'
+  const isSecurity = user?.role === 'security'
 
   
 
@@ -45,17 +46,18 @@ export default function AppLayout() {
               </span>
               <span className="text-base font-semibold tracking-tight">MyCondo</span>
             </Link>
-            <nav aria-label="Main navigation" className="flex items-center gap-1">
-            {isResident && <NavLink to="/invoices" className={navClass}>Invoices</NavLink>}
-            {isStaff && <NavLink to="/manage/payments" className={navClass}>Payments</NavLink>}
-            {isStaff && <NavLink to="/manage/bookings" className={navClass}>Bookings</NavLink>}
-            {isResident && <NavLink to="/bookings" className={navClass}>My bookings</NavLink>}
-            <NavLink to="/announcements" className={navClass}>Announcements</NavLink>
-            {isStaff && <NavLink to="/manage/units" className={navClass}>Units</NavLink>}
-            {isStaff && <NavLink to="/manage/facilities" className={navClass}>Facilities</NavLink>}
-            <NavLink to="/complaints" className={navClass}>Complaints</NavLink>
-            <NavLink to="/visitors" className={navClass}>Visitors</NavLink>
-            </nav>
+              <nav aria-label="Main navigation" className="flex items-center gap-1">
+              {isResident && <NavLink to="/invoices" className={navClass}>Invoices</NavLink>}
+              {isStaff && <NavLink to="/manage/payments" className={navClass}>Payments</NavLink>}
+              {isStaff && <NavLink to="/manage/bookings" className={navClass}>Bookings</NavLink>}
+              {isResident && <NavLink to="/bookings" className={navClass}>My bookings</NavLink>}
+              <NavLink to="/announcements" className={navClass}>Announcements</NavLink>
+              {isStaff && <NavLink to="/manage/units" className={navClass}>Units</NavLink>}
+              {isStaff && <NavLink to="/manage/facilities" className={navClass}>Facilities</NavLink>}
+              {isSecurity && <NavLink to="/gate" className={navClass}>Gate</NavLink>}
+              {!isSecurity && <NavLink to="/complaints" className={navClass}>Complaints</NavLink>}
+              {!isSecurity && <NavLink to="/visitors" className={navClass}>Visitors</NavLink>}
+              </nav>
           </div>
 
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">

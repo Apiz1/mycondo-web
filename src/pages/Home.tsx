@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '../auth/auth-context'
 import StatusBadge from '../components/StatusBadge'
 import { api } from '../lib/api'
@@ -231,6 +231,7 @@ export default function Home() {
 
   if (user?.role === 'resident') return <ResidentHome />
   if (user?.role === 'committee' || user?.role === 'admin') return <StaffHome />
+  if (user?.role === 'security') return <Navigate to="/gate" replace />
 
   return (
     <section className="mx-auto max-w-5xl">

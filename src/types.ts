@@ -151,3 +151,14 @@ export interface Announcement {
   author?: { id: number; name: string }
   created_at: string
 }
+
+export interface GateVisitor {
+  id: number
+  name: string
+  vehicle_plate: string | null
+  visit_date: string
+  status: VisitorStatus
+  unit?: { id: number; label: string }
+  checked_in_at: string | null
+  checked_out_at: string | null
+}

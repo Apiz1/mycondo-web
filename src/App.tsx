@@ -20,6 +20,7 @@ import Announcements from './pages/Announcements'
 import StaffFacilities from './pages/staff/Facilities'
 import StaffUnits from './pages/staff/Units'
 import UnitResidents from './pages/staff/UnitResidents'
+import Gate from './pages/Gate'
 
 
 export default function App() {
@@ -47,6 +48,10 @@ export default function App() {
             <Route path="/manage/units" element={<StaffUnits />} />
             <Route path="/manage/units/:id" element={<UnitResidents />} />
             <Route path="/manage/facilities" element={<StaffFacilities />} />
+          </Route>
+
+          <Route element={<RoleRoute allow={['security', 'admin']} />}>
+            <Route path="/gate" element={<Gate />} />
           </Route>
         </Route>
       </Route>
