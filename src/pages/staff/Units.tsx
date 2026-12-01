@@ -140,11 +140,16 @@ export default function StaffUnits() {
                   <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M4 20V5l8-2 8 2v15M2 20h20M8 8h1m6 0h1M8 12h1m6 0h1M10 20v-4h4v4" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 </div>
                 <div className="min-w-0">
-                  <Link to={`/manage/units/${unit.id}`} className="font-medium text-slate-900 transition hover:text-brand-700">{unit.label}</Link>
+                  <span className="font-medium text-slate-900">{unit.label}</span>
                   <p className="mt-1 text-sm text-slate-500">{unit.unit_type?.name || 'Unit type not set'}</p>
                 </div>
               </div>
-              <button
+                <Link
+                  to={`/manage/units/${unit.id}`}
+                  className="inline-flex w-fit items-center gap-1.5 rounded-lg bg-brand-50 px-3.5 py-2 text-sm font-semibold text-brand-700 transition hover:bg-brand-100 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+                >
+                  Manage residents <span aria-hidden="true">→</span>
+                </Link>              <button
                 type="button"
                 onClick={() => void remove(unit)}
                 className="w-fit rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-4 focus:ring-red-500/10"
@@ -181,3 +186,4 @@ export default function StaffUnits() {
     </section>
   )
 }
+
