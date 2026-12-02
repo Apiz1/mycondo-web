@@ -130,7 +130,7 @@ export default function StaffPayments() {
                 <p className="mt-1 text-sm text-slate-500">Unit {payment.invoice?.unit?.label || '—'}</p>
                 <div className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm text-slate-600">
                   {payment.invoice && <span>{formatPeriod(payment.invoice.period)}</span>}
-                  <span>{payment.method === 'billplz' ? 'Online payment' : 'Bank transfer'}</span>
+                  <span>{payment.method === 'transfer' ? 'Bank transfer' : 'Online payment'}</span>
                 </div>
                 <p className="mt-1 text-xs text-slate-400">Submitted {new Date(payment.submitted_at).toLocaleString('en-MY')}</p>
                 {payment.note && <p className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-600">Resident note: {payment.note}</p>}

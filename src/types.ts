@@ -1,7 +1,7 @@
 export type Role = 'admin' | 'committee' | 'resident' | 'security'
 export type InvoiceStatus = 'unpaid' | 'overdue' | 'paid'
 export type PaymentStatus = 'pending' | 'approved' | 'rejected'
-export type PaymentMethod = 'transfer' | 'billplz'
+export type PaymentMethod = 'transfer' | 'billplz' | 'stripe'
 export type BookingStatus = 'pending' | 'approved' | 'rejected' | 'cancelled'
 export type ComplaintStatus = 'open' | 'in_progress' | 'resolved' | 'closed'
 export type VisitorStatus = 'pending' | 'checked_in' | 'checked_out' | 'cancelled'

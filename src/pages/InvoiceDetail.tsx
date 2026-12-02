@@ -1,10 +1,16 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent  } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useOutletContext, useParams } from 'react-router-dom'
 import StatusBadge from '../components/StatusBadge'
-import { ApiError, api } from '../lib/api'
+import { ApiError, api, apiBlob } from '../lib/api'
 import { formatDate, formatPeriod, money } from '../lib/format'
-import type { Invoice, Payment, Wrapped } from '../types'
+import type { Invoice, Payment, PaymentMethod, Wrapped } from '../types'
 import type { LayoutContext } from '../components/AppLayout'
+
+const METHOD_LABEL: Record<PaymentMethod, string> = {
+  transfer: 'Bank transfer',
+  billplz: 'Online (Billplz)',
+  stripe: 'Online (Stripe)',
+}
 
 export default function InvoiceDetail() {
   const { id } = useParams()
@@ -18,64 +24,61 @@ export default function InvoiceDetail() {
   const [note, setNote] = useState('')
   const [formKey, setFormKey] = useState(0)
 
-  const load = useCallback(
-    async (silent = false) => {
-      try {
-        const result = await api<Wrapped<Invoice>>(`/invoices/${id}`)
-        setInvoice(result.data)
-        setError(null)
-      } catch (err) {
-        if (silent) return
-        if (err instanceof ApiError && err.status === 403) setError('You cannot view this invoice.')
-        else if (err instanceof ApiError && err.status === 404) setError('Invoice not found.')
-        else setError('Could not load the invoice.')
-      } finally {
-        setLoading(false)
-      }
-    },
-    [id],
-  )
+  const load = useCallback(async (silent = false) => {
+    try {
+      const result = await api<Wrapped<Invoice>>(`/invoices/${id}`)
+      setInvoice(result.data)
+      setError(null)
+    } catch (err) {
+      if (silent) return
+      if (err instanceof ApiError && err.status === 403) setError('You cannot view this invoice.')
+      else if (err instanceof ApiError && err.status === 404) setError('Invoice not found.')
+      else setError('Could not load the invoice.')
+    } finally {
+      setLoading(false)
+    }
+  }, [id])
 
-  const waitingForPayment =
-  invoice?.payments?.some((p) => p.status === 'pending' && p.method === 'billplz') ?? false
+  const waitingForPayment = invoice?.payments?.some(
+    (payment) => payment.status === 'pending' && (payment.method === 'billplz' || payment.method === 'stripe'),
+  ) ?? false
 
   useEffect(() => {
     void load()
   }, [load])
 
-useEffect(() => {
-  if (!waitingForPayment) return
+  useEffect(() => {
+    if (!waitingForPayment) return
 
-  let attempts = 0
+    let attempts = 0
+    const timer = window.setInterval(() => {
+      attempts += 1
+      if (attempts > 20) {
+        window.clearInterval(timer)
+        return
+      }
+      void load(true)
+    }, 3000)
 
-  // Check every 3 seconds, for up to about a minute
-  const timer = window.setInterval(() => {
-    attempts += 1
-    if (attempts > 20) {
-      window.clearInterval(timer)
-      return
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void load(true)
     }
-    void load(true)
-  }, 3000)
+    document.addEventListener('visibilitychange', onVisible)
 
-  // Also check straight away when the user comes back to this tab
-  const onVisible = () => {
-    if (document.visibilityState === 'visible') void load(true)
-  }
-  document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [waitingForPayment, load])
 
-  return () => {
-    window.clearInterval(timer)
-    document.removeEventListener('visibilitychange', onVisible)
-  }
-}, [waitingForPayment, load])
+  async function payOnline(gateway: PaymentMethod) {
+    if (gateway === 'transfer') return
 
-  async function payOnline() {
     setBusy(true)
     setActionError(null)
 
     try {
-      const result = await api<Wrapped<Payment>>(`/invoices/${id}/pay/billplz`, { method: 'POST' })
+      const result = await api<Wrapped<Payment>>(`/invoices/${id}/pay/${gateway}`, { method: 'POST' })
       if (result.data.payment_url) {
         window.location.assign(result.data.payment_url)
         return
@@ -118,14 +121,12 @@ useEffect(() => {
 
   const status = invoice?.status
   const previousStatus = useRef(status)
-
   useEffect(() => {
-  // The status changed while we were watching: a payment was just reviewed
-  if (previousStatus.current && status && previousStatus.current !== status) {
-    void refreshUnread()
-  }
-  previousStatus.current = status
-}, [status, refreshUnread])
+    if (previousStatus.current && status && previousStatus.current !== status) {
+      void refreshUnread()
+    }
+    previousStatus.current = status
+  }, [status, refreshUnread])
 
   if (loading) return <p className="rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-500">Loading invoice…</p>
   if (error || !invoice) {
@@ -169,15 +170,15 @@ useEffect(() => {
         </div>
       ) : pending ? (
         <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 sm:p-6">
-          {pending.method === 'billplz' ? (
+          {pending.method === 'billplz' || pending.method === 'stripe' ? (
             <>
               <p className="font-semibold text-amber-950">Your online payment has been started</p>
               <p className="mt-1 text-sm leading-6 text-amber-900/80">Finish it on the payment page. This invoice will update here once the payment is confirmed.</p>
               <div className="mt-4 flex flex-wrap gap-2">
-                <button onClick={payOnline} disabled={busy} className={`${buttonClass} bg-brand-600 text-white hover:bg-brand-700`}>
+                <button type="button" onClick={() => payOnline(pending.method)} disabled={busy} className={`${buttonClass} bg-brand-600 text-white hover:bg-brand-700`}>
                   {busy ? 'Please wait…' : 'Continue to payment'}
                 </button>
-                <button onClick={() => load()} className="rounded-md border border-slate-300 px-4 py-2 text-sm hover:bg-white">
+                <button type="button" onClick={() => void load()} className="rounded-lg border border-amber-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-amber-50">
                   Refresh status
                 </button>
               </div>
@@ -207,10 +208,15 @@ useEffect(() => {
                 <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.7"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 10h18m-13 5h3" strokeLinecap="round" /></svg>
               </div>
               <h2 className="mt-4 font-semibold text-slate-900">Pay online</h2>
-              <p className="mt-1 text-sm leading-6 text-slate-500">Pay securely through Billplz.</p>
-              <button onClick={payOnline} disabled={busy} className={`${buttonClass} mt-5 bg-brand-600 text-white hover:bg-brand-700`}>
-                {busy ? 'Please wait…' : `Pay ${money(invoice.amount)}`}
-              </button>
+              <p className="mt-1 text-sm leading-6 text-slate-500">Pay securely online. Choose a payment provider.</p>
+              <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+                <button type="button" onClick={() => payOnline('billplz')} disabled={busy} className={`${buttonClass} bg-brand-600 text-white hover:bg-brand-700`}>
+                  {busy ? 'Please wait…' : 'Pay with Billplz'}
+                </button>
+                <button type="button" onClick={() => payOnline('stripe')} disabled={busy} className={`${buttonClass} border border-slate-200 bg-white text-slate-700 hover:bg-slate-50`}>
+                  {busy ? 'Please wait…' : 'Pay with Stripe'}
+                </button>
+              </div>
             </div>
 
             <form key={formKey} onSubmit={uploadProof} className={panelClass}>
@@ -256,9 +262,7 @@ useEffect(() => {
           {payments.map((payment) => (
             <li key={payment.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-6">
               <div>
-                <p className="font-medium text-slate-900">
-                  {payment.method === 'billplz' ? 'Online (Billplz)' : 'Bank transfer'} · {money(payment.amount)}
-                </p>
+                <p className="font-medium text-slate-900">{METHOD_LABEL[payment.method]} · {money(payment.amount)}</p>
                 <p className="mt-1 text-sm text-slate-500">Submitted {new Date(payment.submitted_at).toLocaleString('en-MY')}</p>
                 {payment.status === 'rejected' && payment.review_note && <p className="mt-1 text-sm text-red-700">Reason: {payment.review_note}</p>}
               </div>
@@ -271,3 +275,6 @@ useEffect(() => {
     </section>
   )
 }
+
+
+
