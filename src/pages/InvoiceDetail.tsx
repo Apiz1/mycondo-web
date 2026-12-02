@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useOutletContext, useParams } from 'react-router-dom'
 import StatusBadge from '../components/StatusBadge'
-import { ApiError, api, apiBlob } from '../lib/api'
+import { ApiError, api } from '../lib/api'
 import { formatDate, formatPeriod, money } from '../lib/format'
 import type { Invoice, Payment, PaymentMethod, Wrapped } from '../types'
 import type { LayoutContext } from '../components/AppLayout'
