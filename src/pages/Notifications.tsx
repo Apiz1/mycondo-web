@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import type { LayoutContext } from '../components/AppLayout'
 import { api } from '../lib/api'
@@ -9,7 +9,7 @@ import { usePolling } from '../lib/usePolling'
 type Filter = 'all' | 'unread'
 
 export default function Notifications() {
-  const { refreshUnread, unreadCount } = useOutletContext<LayoutContext>()
+  const { refreshUnread } = useOutletContext<LayoutContext>()
 
   const [filter, setFilter] = useState<Filter>('all')
   const [items, setItems] = useState<AppNotification[]>([])
