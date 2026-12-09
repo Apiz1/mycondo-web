@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import StatusBadge from '../components/StatusBadge'
+import QrScannerPanel from '../components/QrScannerPanel'
 import { ApiError, api } from '../lib/api'
 import { usePolling } from '../lib/usePolling'
 import type { GateVisitor, Wrapped } from '../types'
@@ -13,6 +14,7 @@ export default function Gate() {
   const [expected, setExpected] = useState<GateVisitor[]>([])
   const [loadError, setLoadError] = useState<string | null>(null)
   const input = useRef<HTMLInputElement>(null)
+  const [scanning, setScanning] = useState(false)
 
   const load = useCallback(async () => {
     try {
@@ -66,6 +68,13 @@ export default function Gate() {
     void act('check-in')
   }
 
+  function handleScan(text: string) {
+    setCode(text.trim().toUpperCase().slice(0, 20))
+    setResult(null)
+    setScanning(false)
+    input.current?.focus()
+  }
+
   const waiting = expected.filter((visitor) => visitor.status === 'pending')
   const inside = expected.filter((visitor) => visitor.status === 'checked_in')
   const inputClass = 'mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3.5 font-mono text-lg tracking-[0.16em] text-slate-900 outline-none transition placeholder:font-sans placeholder:text-sm placeholder:tracking-normal placeholder:text-slate-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10'
@@ -75,7 +84,7 @@ export default function Gate() {
       <header>
         <p className="text-sm font-medium text-brand-700">Security</p>
         <h1 className="mt-1 text-3xl font-semibold tracking-tight text-slate-900">Gate</h1>
-        <p className="mt-2 text-sm text-slate-500">Enter a visitor’s pass code to record their arrival or departure.</p>
+        <p className="mt-2 text-sm text-slate-500">Enter or scan a visitor’s pass code to record their arrival or departure.</p>
       </header>
 
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
@@ -111,10 +120,22 @@ export default function Gate() {
               onClick={() => void act('check-out')}
               className="rounded-lg border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-brand-500/10 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Check out
+                           Check out
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => setScanning((on) => !on)}
+              className="rounded-lg border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-brand-500/10 disabled:cursor-not-allowed disabled:opacity-50 sm:ml-auto"
+            >
+              {scanning ? 'Hide scanner' : 'Scan QR'}
             </button>
           </div>
         </form>
+
+        {scanning && (
+          <QrScannerPanel onScan={handleScan} onClose={() => setScanning(false)} />
+        )}
 
         {result && (
           <div
