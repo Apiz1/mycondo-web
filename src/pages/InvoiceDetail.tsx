@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link, useOutletContext, useParams } from 'react-router-dom'
+import { Link, useOutletContext, useParams, useSearchParams } from 'react-router-dom'
 import StatusBadge from '../components/StatusBadge'
 import { ApiError, api } from '../lib/api'
 import { formatDate, formatPeriod, money } from '../lib/format'
@@ -10,6 +10,17 @@ const METHOD_LABEL: Record<PaymentMethod, string> = {
   transfer: 'Bank transfer',
   billplz: 'Online (Billplz)',
   stripe: 'Online (Stripe)',
+}
+
+type Returned = 'success' | 'cancelled' | null
+
+// Stripe sends ?payment=success|cancelled, Billplz sends billplz[paid]=true|false.
+// Only these two outcomes are read, nothing from the address is ever printed.
+function readReturn(params: URLSearchParams): Returned {
+  const billplzPaid = params.get('billplz[paid]')
+  if (params.get('payment') === 'success' || billplzPaid === 'true') return 'success'
+  if (params.get('payment') === 'cancelled' || billplzPaid === 'false') return 'cancelled'
+  return null
 }
 
 export default function InvoiceDetail() {
@@ -23,6 +34,17 @@ export default function InvoiceDetail() {
   const [file, setFile] = useState<File | null>(null)
   const [note, setNote] = useState('')
   const [formKey, setFormKey] = useState(0)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const [returned] = useState<Returned>(() => readReturn(searchParams))
+  const cleaned = useRef(false)
+
+  // Remove the result (and Billplz's signature) from the address bar, so a refresh doesn't show the banner again
+  useEffect(() => {
+    if (returned && !cleaned.current) {
+      cleaned.current = true
+      setSearchParams({}, { replace: true })
+    }
+  }, [returned, setSearchParams])
 
   const load = useCallback(async (silent = false) => {
     try {
@@ -162,6 +184,21 @@ export default function InvoiceDetail() {
           <div className="mt-2"><StatusBadge status={invoice.status} /></div>
         </div>
       </div>
+
+            {returned && invoice.status !== 'paid' && (
+        <p
+          role="status"
+          className={`rounded-xl border p-4 text-sm ${
+            returned === 'success'
+              ? 'border-brand-200 bg-brand-50 text-brand-700'
+              : 'border-slate-200 bg-slate-50 text-slate-700'
+          }`}
+        >
+          {returned === 'success'
+            ? 'Thank you. We are confirming your payment, this usually takes a few seconds.'
+            : 'The payment was not completed and no charge was made. You can try again from this page.'}
+        </p>
+      )}
 
       {invoice.status === 'paid' ? (
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-900 sm:p-6">
