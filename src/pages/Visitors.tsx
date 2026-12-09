@@ -5,6 +5,7 @@ import { ApiError, api } from '../lib/api'
 import { formatDate } from '../lib/format'
 import { usePolling } from '../lib/usePolling'
 import type { Paginated, Visitor, Wrapped } from '../types'
+import { QRCodeSVG } from 'qrcode.react'
 
 const FILTERS = ['all', 'pending', 'checked_in', 'checked_out', 'cancelled'] as const
 type Filter = (typeof FILTERS)[number]
@@ -18,6 +19,7 @@ export default function Visitors() {
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState<number | null>(null)
   const [visitorToCancel, setVisitorToCancel] = useState<Visitor | null>(null)
+  const [qrId, setQrId] = useState<number | null>(null)
 
   const load = useCallback(async (pageNumber: number, status: Filter, silent = false) => {
     if (!silent) {
@@ -147,25 +149,43 @@ export default function Visitors() {
             </div>
 
             {((visitor.status === 'pending' && !visitor.expired) || visitor.status === 'checked_in') && visitor.code && (
-              <div className="mt-5 flex flex-col gap-3 rounded-xl border border-dashed border-brand-200 bg-brand-50/60 p-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
-                    {visitor.status === 'checked_in' ? 'Check-out code' : 'Visitor pass code'}
-                  </p>
-                  <p className="mt-1 font-mono text-xl font-semibold tracking-[0.16em] text-slate-900">{visitor.code}</p>
+              <div className="mt-5 rounded-xl border border-dashed border-brand-200 bg-brand-50/60 p-4">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+                      {visitor.status === 'checked_in' ? 'Check-out code' : 'Visitor pass code'}
+                    </p>
+                    <p className="mt-1 font-mono text-xl font-semibold tracking-[0.16em] text-slate-900">{visitor.code}</p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setQrId(qrId === visitor.id ? null : visitor.id)}
+                      className="inline-flex w-fit items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+                    >
+                      {qrId === visitor.id ? 'Hide QR' : 'Show QR'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void copy(visitor)}
+                      className="inline-flex w-fit items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
+                    >
+                      {copied === visitor.id ? (
+                        <>
+                          <svg viewBox="0 0 20 20" className="h-4 w-4 text-emerald-600" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m4 10 4 4 8-8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                          Copied
+                        </>
+                      ) : 'Copy code'}
+                    </button>
+                  </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => void copy(visitor)}
-                  className="inline-flex w-fit items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-brand-500/10"
-                >
-                  {copied === visitor.id ? (
-                    <>
-                      <svg viewBox="0 0 20 20" className="h-4 w-4 text-emerald-600" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m4 10 4 4 8-8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                      Copied
-                    </>
-                  ) : 'Copy code'}
-                </button>
+                {qrId === visitor.id && (
+                  <div className="mt-4 flex justify-center">
+                    <div className="rounded-xl bg-white p-4">
+                      <QRCodeSVG value={visitor.code} size={176} />
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </li>
