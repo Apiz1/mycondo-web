@@ -146,10 +146,12 @@ export default function Visitors() {
               )}
             </div>
 
-            {visitor.status === 'pending' && !visitor.expired && visitor.code && (
+            {((visitor.status === 'pending' && !visitor.expired) || visitor.status === 'checked_in') && visitor.code && (
               <div className="mt-5 flex flex-col gap-3 rounded-xl border border-dashed border-brand-200 bg-brand-50/60 p-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Visitor pass code</p>
+                  <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+                    {visitor.status === 'checked_in' ? 'Check-out code' : 'Visitor pass code'}
+                  </p>
                   <p className="mt-1 font-mono text-xl font-semibold tracking-[0.16em] text-slate-900">{visitor.code}</p>
                 </div>
                 <button
