@@ -5,7 +5,7 @@ import { formatPeriod, money } from '../../lib/format'
 import { usePolling } from '../../lib/usePolling'
 import type { Paginated, Payment } from '../../types'
 
-const FILTERS = ['pending', 'approved', 'rejected', 'all'] as const
+const FILTERS = ['pending', 'approved', 'rejected', 'cancelled', 'all'] as const
 type Filter = (typeof FILTERS)[number]
 
 export default function StaffPayments() {

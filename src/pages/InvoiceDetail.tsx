@@ -113,6 +113,21 @@ export default function InvoiceDetail() {
     }
   }
 
+    async function cancelPayment(paymentId: number) {
+      setBusy(true)
+      setActionError(null)
+
+      try {
+        await api(`/payments/${paymentId}/cancel`, { method: 'POST' })
+        await load(true)
+      } catch (err) {
+        setActionError(err instanceof ApiError ? err.message : 'Could not cancel the payment.')
+        void load(true)
+      } finally {
+        setBusy(false)
+      }
+    }
+
   async function uploadProof(event: FormEvent) {
     event.preventDefault()
     if (!file) {
@@ -218,6 +233,19 @@ export default function InvoiceDetail() {
                 <button type="button" onClick={() => void load()} className="rounded-lg border border-amber-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-amber-50">
                   Refresh status
                 </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    if (window.confirm('Cancel this online payment? You can then choose another way to pay.')) {
+                      void cancelPayment(pending.id)
+                    }
+                  }}
+                  className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 disabled:opacity-50"
+                >
+                  Cancel and choose another method
+                </button>
+                {actionError && <p role="alert" className="mt-3 text-sm text-red-700">{actionError}</p>}
               </div>
             </>
           ) : (
@@ -301,7 +329,7 @@ export default function InvoiceDetail() {
               <div>
                 <p className="font-medium text-slate-900">{METHOD_LABEL[payment.method]} · {money(payment.amount)}</p>
                 <p className="mt-1 text-sm text-slate-500">Submitted {new Date(payment.submitted_at).toLocaleString('en-MY')}</p>
-                {payment.status === 'rejected' && payment.review_note && <p className="mt-1 text-sm text-red-700">Reason: {payment.review_note}</p>}
+                {payment.status === 'cancelled' && payment.review_note && <p className="mt-1 text-sm text-slate-500">{payment.review_note}</p>}
               </div>
               <StatusBadge status={payment.status} />
             </li>
