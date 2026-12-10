@@ -93,6 +93,25 @@ export default function InvoiceDetail() {
     }
   }, [waitingForPayment, load])
 
+    // Coming back from a payment page (Back button, or switching tabs): the page can be restored
+  // from the browser's cache in its old state, so load the invoice again
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) void load(true)
+    }
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void load(true)
+    }
+
+    window.addEventListener('pageshow', onPageShow)
+    document.addEventListener('visibilitychange', onVisible)
+
+    return () => {
+      window.removeEventListener('pageshow', onPageShow)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [load])
+
   async function payOnline(gateway: PaymentMethod) {
     if (gateway === 'transfer') return
 
