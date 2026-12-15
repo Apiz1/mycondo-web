@@ -185,8 +185,8 @@ export default function StaffUnits() {
                 <button type="button" onClick={() => startEdit(unit)} className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-brand-500/10">
                   Edit
                 </button>
-                <button type="button" onClick={() => void remove(unit)} className="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-4 focus:ring-red-500/10">
-                  Delete
+                <button type="button" onClick={() => void remove(unit)} aria-label={`Remove unit ${unit.label}`} className="rounded-lg border border-red-200 bg-white px-3.5 py-2 text-sm font-medium text-red-700 transition hover:bg-red-50 focus:outline-none focus:ring-4 focus:ring-red-500/10">
+                  Remove
                 </button>
               </div>
             </li>
