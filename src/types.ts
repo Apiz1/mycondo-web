@@ -12,6 +12,7 @@ export interface User {
   email: string
   role: Role
   status: string
+  phone?: string | null
 }
 
 export interface AppNotification {
